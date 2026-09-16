@@ -1,8 +1,12 @@
 # Installation
 
-How to build, install, enable, upgrade, and uninstall `afanctl`. All packaging
-lives in `packaging/` in the source repo: `PKGBUILD`, `afanctl.service`, the
-polkit rule `49-afanctl.rules`, and `afanctl.toml.default`.
+How to build, install, enable, upgrade, and uninstall `afanctl`. Two PKGBUILDs
+ship in the source repo: `packaging/aur/` is the **published** package (built
+from a released source tarball, mirrored to the AUR) and `packaging/` is the
+**development** one (built from your working tree). Both install the same five
+files. `afanctl.service`, the polkit rule `49-afanctl.rules` and
+`afanctl.toml.default` live in `packaging/` and travel inside the release
+tarball.
 
 ## Prerequisites
 
@@ -12,9 +16,27 @@ polkit rule `49-afanctl.rules`, and `afanctl.toml.default`.
 | OS | Arch Linux (Omarchy) with systemd as PID1, kernel `7.2.3-arch1-3` at verification time. |
 | Build tool | `extra/rust` 1:1.98.1 (`cargo 1.98.1`, `rustc 1.98.1`), `makepkg` (base-devel). |
 | Privileges | `makepkg -si` and `systemctl enable/start`, `doctor --roundtrip`, `selftest-panic`, and any mode-changing verb against the live daemon need root (`sudo`/`pkexec`). Plain `status` reads work as a normal user against fixtures; against live `/sys` the L2-related `doctor` checks need root (see [[Diagnostics (doctor)]]). |
-| Name check | Before publishing anywhere, re-verify `afanctl` on AUR + crates.io (PRD Q1 — free on 2026-09-14; `fanctl`/`macfanctl`/`smctl` are taken). |
+| Registry | Published as `afanctl` on the AUR (0.1.0, 2026-09-16) and as a tagged GitHub release. Re-verified free on AUR + crates.io at publish time (PRD Q1). The taken neighbours are `fanctl`/`macfanctl`/`smctl`. |
 
-## Build (no install)
+## Install from a package (AUR)
+
+```sh
+yay -S afanctl            # or paru -S afanctl
+sudo systemctl enable --now afanctl
+```
+
+The AUR package is `packaging/aur/PKGBUILD` — it builds from the source tarball
+attached to the release, not from a working tree, and it is the package the
+Omarchy repository would build from.
+
+Alternatively, install the package built by the release workflow:
+
+```sh
+gh release download --repo yadav-prakhar/afanctl --pattern 'afanctl-[0-9]*x86_64.pkg.tar.zst'
+sudo pacman -U afanctl-[0-9]*x86_64.pkg.tar.zst
+```
+
+## Build from source (no install)
 
 ```sh
 cd packaging && makepkg
@@ -24,7 +46,7 @@ This builds the release binary (`cargo build --release --locked`) and stages
 the package without touching the system. Artifacts (`*.pkg.tar.zst`) are
 untracked build outputs.
 
-## Install
+## Install from source
 
 ```sh
 cd packaging && makepkg -si
@@ -78,7 +100,8 @@ detect "package older than repo HEAD" — the restart discipline covers that gap
 
 ## Upgrading
 
-1. Rebuild/reinstall: `cd packaging && makepkg -si`.
+1. From the AUR: `yay -Syu` (or `sudo pacman -Syu` if you installed the release
+   package). From a checkout: `cd packaging && makepkg -si`.
 2. Restart: `sudo systemctl restart afanctl`.
 3. Verify: `sudo afanctl doctor` (all PASS), `afanctl status` (mode/config as
    expected). Your `/etc/afanctl/afanctl.toml` edits survive via `backup=`.

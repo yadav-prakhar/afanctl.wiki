@@ -42,23 +42,42 @@ Installed **disabled** (`WantedBy` only takes effect after `systemctl enable`).
 
 ## `PKGBUILD` (Arch)
 
+Two of them, both installing the five paths listed in [[Installation]]:
+
+| File | Builds from | Used by |
+|---|---|---|
+| `packaging/PKGBUILD` | your working tree (`--manifest-path ../Cargo.toml`) | development, and the release workflow's artifact |
+| `packaging/aur/PKGBUILD` | the source tarball attached to a tagged release | AUR users (`yay -S afanctl`) and the Omarchy repository |
+
+The published one, annotated:
+
 ```ini
 pkgname=afanctl
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="applesmc fan supervisor for pre-T2 Intel Macs (A1708)"
+pkgdesc="Safety-first applesmc fan supervisor for pre-T2 Intel Macs (A1708)"
 arch=('x86_64')
 url="https://github.com/yadav-prakhar/afanctl"
 license=('GPL-3.0-only')
-depends=()
-makedepends=('rust')
+depends=('glibc' 'gcc-libs')      # readelf: libc.so.6 + libgcc_s.so.1
+makedepends=('cargo')             # `extra/rust` provides cargo
 backup=('etc/afanctl/afanctl.toml')
+source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('<sha256 of the release tarball>')
 ```
 
 `build()` runs `cargo build --release --locked`; `package()` installs the five
 paths in [[Installation]] (binary 755, the rest 644; first install seeds
 `/etc/afanctl/afanctl.toml` from the default). `makepkg` builds without
-installing; `makepkg -si` builds + installs (requires root).
+installing; `makepkg -si` builds + installs (requires root) and is the
+user-gated acceptance step in `PLAN.md` §9.4.
+
+A `v*` tag triggers `.github/workflows/release.yml`, which runs the four gates
+in a clean Arch container, builds the package, cuts the source tarball and
+attaches both plus `SHA256SUMS` to the GitHub release.
+`packaging/aur/update-aur.sh <version>` then points the AUR copy at that
+tarball and regenerates `.SRCINFO`. The whole path — release → AUR → Omarchy
+Package Repository — is in `packaging/aur/README.md`.
 
 ## Polkit rule (`packaging/49-afanctl.rules`, annotated)
 
