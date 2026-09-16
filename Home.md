@@ -79,6 +79,7 @@ sudo afanctl hold 3000         # hold a fixed rpm (plugin presets/slider)
 | [[Architecture and Internals]] | Crate layout, module contracts, public signatures, error model, `MilliC`, conventions |
 | [[Troubleshooting and FAQ]] | Every failure mode, every doctor line, recovery recipes, FAQ |
 | [[Background and Verification]] | Why it exists (mbpfan defects), evidence base, hardware-gate results, performance, LOC note, deferred work |
+| [[afanctl-vs-mbpfan]] | How afanctl differs from mbpfan and the benefits it offers (algorithm, safety, config, ops) |
 
 ## Key facts at a glance
 

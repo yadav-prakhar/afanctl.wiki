@@ -16,3 +16,4 @@
 - [[Architecture and Internals]]
 - [[Troubleshooting and FAQ]]
 - [[Background and Verification]]
+- [[afanctl-vs-mbpfan]]
