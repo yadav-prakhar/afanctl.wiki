@@ -47,7 +47,7 @@ Two of them, both installing the five paths listed in [[Installation]]:
 | File | Builds from | Used by |
 |---|---|---|
 | `packaging/PKGBUILD` | your working tree (`--manifest-path ../Cargo.toml`) | development, and the release workflow's artifact |
-| `packaging/aur/PKGBUILD` | the source tarball attached to a tagged release | AUR users (`yay -S afanctl`) and the Omarchy repository |
+| `packaging/aur/PKGBUILD` | the source tarball attached to a tagged release | the AUR recipe — complete and buildable, unpublished (AUR registration is closed to new maintainers) |
 
 The published one, annotated:
 
@@ -74,10 +74,11 @@ user-gated acceptance step in `PLAN.md` §9.4.
 
 A `v*` tag triggers `.github/workflows/release.yml`, which runs the four gates
 in a clean Arch container, builds the package, cuts the source tarball and
-attaches both plus `SHA256SUMS` to the GitHub release.
-`packaging/aur/update-aur.sh <version>` then points the AUR copy at that
-tarball and regenerates `.SRCINFO`. The whole path — release → AUR → Omarchy
-Package Repository — is in `packaging/aur/README.md`.
+attaches both plus `install.sh` and `SHA256SUMS` to the GitHub release.
+`releases/latest/download/install.sh` then installs the newest release in one
+command, and `packaging/aur/update-aur.sh <version>` points the (unpublished)
+AUR recipe at a new tarball. The whole picture — including the Omarchy
+submission — is in `packaging/README.md`.
 
 ## Polkit rule (`packaging/49-afanctl.rules`, annotated)
 

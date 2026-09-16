@@ -1,12 +1,12 @@
 # Installation
 
-How to build, install, enable, upgrade, and uninstall `afanctl`. Two PKGBUILDs
-ship in the source repo: `packaging/aur/` is the **published** package (built
-from a released source tarball, mirrored to the AUR) and `packaging/` is the
-**development** one (built from your working tree). Both install the same five
-files. `afanctl.service`, the polkit rule `49-afanctl.rules` and
-`afanctl.toml.default` live in `packaging/` and travel inside the release
-tarball.
+How to install, enable, upgrade, and uninstall `afanctl` — one command from the
+release, or from a checkout. `packaging/PKGBUILD` builds your working tree;
+`packaging/aur/PKGBUILD` builds a released source tarball and is the recipe for
+the AUR (complete, but unpublished — the AUR has closed registration to new
+maintainers). Both install the same five files, and `afanctl.service`, the
+polkit rule `49-afanctl.rules` and `afanctl.toml.default` live in `packaging/`
+and travel inside the release tarball.
 
 ## Prerequisites
 
@@ -16,25 +16,22 @@ tarball.
 | OS | Arch Linux (Omarchy) with systemd as PID1, kernel `7.2.3-arch1-3` at verification time. |
 | Build tool | `extra/rust` 1:1.98.1 (`cargo 1.98.1`, `rustc 1.98.1`), `makepkg` (base-devel). |
 | Privileges | `makepkg -si` and `systemctl enable/start`, `doctor --roundtrip`, `selftest-panic`, and any mode-changing verb against the live daemon need root (`sudo`/`pkexec`). Plain `status` reads work as a normal user against fixtures; against live `/sys` the L2-related `doctor` checks need root (see [[Diagnostics (doctor)]]). |
-| Registry | Published as `afanctl` on the AUR (0.1.0, 2026-09-16) and as a tagged GitHub release. Re-verified free on AUR + crates.io at publish time (PRD Q1). The taken neighbours are `fanctl`/`macfanctl`/`smctl`. |
+| Distribution | A tagged GitHub release (v0.1.0) plus `install.sh` at `releases/latest/download/` for the one-command install. No AUR package yet — registration there is closed to new maintainers. The taken neighbours are `fanctl`/`macfanctl`/`smctl`. |
 
-## Install from a package (AUR)
+## Install (one command)
 
 ```sh
-yay -S afanctl            # or paru -S afanctl
+curl -fsSL https://github.com/yadav-prakhar/afanctl/releases/latest/download/install.sh | sudo bash
 sudo systemctl enable --now afanctl
 ```
 
-The AUR package is `packaging/aur/PKGBUILD` — it builds from the source tarball
-attached to the release, not from a working tree, and it is the package the
-Omarchy repository would build from.
+That fetches the package attached to the latest release, checks its SHA-256
+against that release's `SHA256SUMS`, and installs it with `pacman -U`. Read it
+before you pipe it — the script is `install.sh` in the repository root, and
+`... | bash -s -- --dry-run` resolves, downloads and verifies without installing
+(`--version 0.1.0` pins a release).
 
-Alternatively, install the package built by the release workflow:
-
-```sh
-gh release download --repo yadav-prakhar/afanctl --pattern 'afanctl-[0-9]*x86_64.pkg.tar.zst'
-sudo pacman -U afanctl-[0-9]*x86_64.pkg.tar.zst
-```
+Re-run the same command to upgrade; `sudo pacman -R afanctl` removes it.
 
 ## Build from source (no install)
 
@@ -100,8 +97,7 @@ detect "package older than repo HEAD" — the restart discipline covers that gap
 
 ## Upgrading
 
-1. From the AUR: `yay -Syu` (or `sudo pacman -Syu` if you installed the release
-   package). From a checkout: `cd packaging && makepkg -si`.
+1. Re-run the install command (from a checkout: `cd packaging && makepkg -si`).
 2. Restart: `sudo systemctl restart afanctl`.
 3. Verify: `sudo afanctl doctor` (all PASS), `afanctl status` (mode/config as
    expected). Your `/etc/afanctl/afanctl.toml` edits survive via `backup=`.
