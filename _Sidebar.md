@@ -1,0 +1,18 @@
+# Sidebar
+
+- [[Home]]
+- [[Installation]]
+- [[CLI Reference]]
+- [[Configuration]]
+- [[Control Policy]]
+- [[Supervisor and Run Modes]]
+- [[Safety Model]]
+- [[Hardware Interface]]
+- [[Diagnostics (doctor)]]
+- [[Plugin Surface (omafan)]]
+- [[JSON Schemas]]
+- [[systemd and Packaging]]
+- [[Development and Testing]]
+- [[Architecture and Internals]]
+- [[Troubleshooting and FAQ]]
+- [[Background and Verification]]
